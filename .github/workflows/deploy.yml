@@ -1,0 +1,38 @@
+# ChartForge 정적 판 게시 (D-220): 저장소에 올린 chartforge-site.zip 을 풀어 GitHub Pages 로 내보낸다.
+# 새 버전은 zip 파일만 바꿔 올리면 다시 게시된다. GitHub 공식 예제(starter-workflows/pages/static.yml)를 따른다.
+name: Publish ChartForge
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Unzip site
+        run: unzip -q chartforge-site.zip
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: chartforge-site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
